@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fcf9f5;
+  --foreground: #1c1917;
+  --royal-dark: #2b0f0f;
+  --royal-maroon: #4a1b1b;
+  --royal-light-maroon: #8e3a3a;
+  --royal-accent: #b33d3d;
+  --gold: #e2c076;
+  --gold-light: #fef6e4;
+  --gold-border: #d4af37;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4a1b1b;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b0f0f;
+}
+
+/* Custom Card & Glass UI utilities */
+.royal-glass {
+  background: rgba(43, 15, 15, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(226, 192, 118, 0.2);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #e2c076 0%, #fef6e4 50%, #d4af37 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-glow {
+  box-shadow: 0 0 15px rgba(226, 192, 118, 0.15);
+}
