@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Image from 'next/image';
-import { FileText, Plus, Edit3, Trash2, Calendar, User, Eye, X } from 'lucide-react';
+import { FileText, Plus, Edit3, Trash2, Calendar, User, Eye, X, Upload } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { Blog } from '../../types/admin';
 
@@ -11,6 +11,19 @@ export default function BlogsPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>('');
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = (file: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      setImagePreview(result);
+      setFormData(prev => ({ ...prev, image: result }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [formData, setFormData] = useState({
     title: '',
@@ -20,12 +33,13 @@ export default function BlogsPage() {
     author: 'Maharani Editorial Team',
     date: '2026-08-01',
     category: 'Craft Heritage',
-    image: 'https://images.unsplash.com/photo-1610030469983-98e550d615ef?auto=format&fit=crop&q=80&sig=50',
+    image: '',
     published: true
   });
 
   const handleOpenAddModal = () => {
     setEditingBlog(null);
+    setImagePreview('');
     setFormData({
       title: 'Styling Chanderi & Organza Sarees for Summer Weddings',
       slug: 'styling-chanderi-organza-sarees',
@@ -34,7 +48,7 @@ export default function BlogsPage() {
       author: 'Maharani Editorial Team',
       date: '2026-08-01',
       category: 'Style Guide',
-      image: 'https://images.unsplash.com/photo-1583391733959-f18305f02ce8?auto=format&fit=crop&q=80&sig=52',
+      image: '',
       published: true
     });
     setIsModalOpen(true);
@@ -42,6 +56,7 @@ export default function BlogsPage() {
 
   const handleOpenEditModal = (blog: Blog) => {
     setEditingBlog(blog);
+    setImagePreview(blog.image || '');
     setFormData({
       title: blog.title,
       slug: blog.slug,
@@ -190,14 +205,45 @@ export default function BlogsPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 mb-1">Featured Cover Image URL *</label>
-                <input
-                  type="url"
-                  required
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  className="w-full border border-stone-300 p-2 rounded focus:outline-none focus:border-[#4a1b1b]"
-                />
+                <label className="block font-bold text-stone-700 mb-1">Featured Cover Image *</label>
+                <div
+                  onClick={() => imageInputRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files?.[0];
+                    if (file && file.type.startsWith('image/')) handleImageUpload(file);
+                  }}
+                  className="relative w-full border-2 border-dashed border-stone-300 rounded-lg p-4 cursor-pointer hover:border-[#4a1b1b] hover:bg-stone-50 transition-all group"
+                >
+                  {imagePreview ? (
+                    <div className="flex items-center gap-4">
+                      <div className="relative w-24 h-16 rounded overflow-hidden border border-stone-200 shrink-0 bg-stone-100">
+                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      </div>
+                      <div className="text-xs text-stone-500">
+                        <p className="font-bold text-stone-700 mb-1">Image selected ✓</p>
+                        <p>Click or drag a new image to replace</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-4 gap-2 text-stone-400 group-hover:text-[#4a1b1b]">
+                      <Upload className="w-8 h-8" />
+                      <p className="text-xs font-bold">Click to browse or drag &amp; drop</p>
+                      <p className="text-[10px]">JPG, PNG, WEBP supported</p>
+                    </div>
+                  )}
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageUpload(file);
+                    }}
+                  />
+                </div>
               </div>
 
               <div>

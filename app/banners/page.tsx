@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Image from 'next/image';
-import { ImageIcon, Plus, Edit3, Trash2, Megaphone, Check, X } from 'lucide-react';
+import { ImageIcon, Plus, Edit3, Trash2, Megaphone, Check, X, Upload } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { Banner } from '../../types/admin';
 
@@ -12,6 +12,19 @@ export default function BannersPage() {
   const [noticeInput, setNoticeInput] = useState(settings.noticeText);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<Banner | null>(null);
+  const [imagePreview, setImagePreview] = useState<string>('');
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = (file: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      setImagePreview(result);
+      setFormData(prev => ({ ...prev, image: result }));
+    };
+    reader.readAsDataURL(file);
+  };
 
   const [formData, setFormData] = useState({
     title: '',
@@ -30,10 +43,11 @@ export default function BannersPage() {
 
   const handleOpenAddModal = () => {
     setEditingBanner(null);
+    setImagePreview('');
     setFormData({
       title: 'Monsoon OFFER IS LIVE',
       subtitle: 'UP TO 60% OFF on Festive Saree Collections',
-      image: 'https://images.unsplash.com/photo-1610030469983-98e550d615ef?auto=format&fit=crop&q=80&sig=100',
+      image: '',
       offerText: '60% OFF',
       ctaText: 'SHOP NOW',
       link: '/sale',
@@ -45,6 +59,7 @@ export default function BannersPage() {
 
   const handleOpenEditModal = (banner: Banner) => {
     setEditingBanner(banner);
+    setImagePreview(banner.image || '');
     setFormData({
       title: banner.title,
       subtitle: banner.subtitle,
@@ -208,14 +223,45 @@ export default function BannersPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 mb-1">Banner Image URL *</label>
-                <input
-                  type="url"
-                  required
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  className="w-full border border-stone-300 p-2 rounded focus:outline-none focus:border-[#4a1b1b]"
-                />
+                <label className="block font-bold text-stone-700 mb-1">Banner Image *</label>
+                <div
+                  onClick={() => imageInputRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const file = e.dataTransfer.files?.[0];
+                    if (file && file.type.startsWith('image/')) handleImageUpload(file);
+                  }}
+                  className="relative w-full border-2 border-dashed border-stone-300 rounded-lg p-4 cursor-pointer hover:border-[#4a1b1b] hover:bg-stone-50 transition-all group"
+                >
+                  {imagePreview ? (
+                    <div className="flex items-center gap-4">
+                      <div className="relative w-28 h-16 rounded overflow-hidden border border-stone-200 shrink-0 bg-stone-100">
+                        <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                      </div>
+                      <div className="text-xs text-stone-500">
+                        <p className="font-bold text-stone-700 mb-1">Image selected ✓</p>
+                        <p>Click or drag a new image to replace</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-4 gap-2 text-stone-400 group-hover:text-[#4a1b1b]">
+                      <Upload className="w-8 h-8" />
+                      <p className="text-xs font-bold">Click to browse or drag &amp; drop</p>
+                      <p className="text-[10px]">JPG, PNG, WEBP supported</p>
+                    </div>
+                  )}
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleImageUpload(file);
+                    }}
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
