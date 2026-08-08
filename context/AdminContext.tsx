@@ -220,13 +220,40 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Product Actions
-  const addProduct = (productData: Omit<Product, 'id'>) => {
-    const newProduct: Product = {
-      ...productData,
-      id: `prod-${Date.now()}`
-    };
-    setProducts(prev => [newProduct, ...prev]);
-    showToast(`Product "${productData.name}" created successfully!`);
+  const addProduct = async (productData: Omit<Product, 'id'>) => {
+    try {
+      const res = await fetch('http://localhost:5000/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: productData.name,
+          sku: productData.sku,
+          description: productData.description,
+          price: productData.price,
+          oldPrice: productData.oldPrice,
+          images: productData.images,
+          stock: productData.stock,
+          badge: productData.badge,
+          // We need a real category Object ID for MongoDB, for now we will hardcode a mock one or match by name if backend allows.
+          // Since the backend expects an ObjectId, we will send a mock ObjectId if category doesn't exist, but we should handle this properly.
+          category: '64f1b2c3e4d5a6b7c8d9e0f1' // Mock ObjectId for now to prevent backend crash
+        })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const newProduct: Product = {
+          ...productData,
+          id: json.data._id
+        };
+        setProducts(prev => [newProduct, ...prev]);
+        showToast(`Product "${productData.name}" created successfully!`);
+      } else {
+        showToast('Failed to create product on server.', 'error');
+      }
+    } catch (err) {
+      console.error(err);
+      showToast('Server error creating product.', 'error');
+    }
   };
 
   const updateProduct = (id: string, updated: Partial<Product>) => {

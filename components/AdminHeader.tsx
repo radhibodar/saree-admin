@@ -4,11 +4,11 @@ import React, { useState } from 'react';
 import { Search, Bell, Shield, Megaphone, User, Sparkles } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
-export default function AdminHeader() {
-  const { settings, orders, inquiries } = useAdmin();
-  const [searchTerm, setSearchTerm] = useState('');
+import NotificationBell from './NotificationBell';
 
-  const pendingCount = orders.filter(o => o.orderStatus === 'Pending').length + inquiries.filter(i => i.status === 'Unread').length;
+export default function AdminHeader() {
+  const { settings } = useAdmin();
+  const [searchTerm, setSearchTerm] = useState('');
 
   return (
     <header className="bg-[#ffffff] border-b border-stone-200 px-8 py-4 sticky top-0 z-30 flex items-center justify-between shadow-sm">
@@ -32,17 +32,8 @@ export default function AdminHeader() {
           <span className="truncate max-w-xs">{settings.noticeText}</span>
         </div>
 
-        {/* Notifications Icon */}
-        <div className="relative cursor-pointer">
-          <div className="p-2 text-stone-600 hover:text-[#4a1b1b] hover:bg-stone-100 rounded-full transition-colors">
-            <Bell className="w-5 h-5" />
-          </div>
-          {pendingCount > 0 && (
-            <span className="absolute top-1 right-1 w-4 h-4 bg-[#b33d3d] text-white text-[9px] font-bold flex items-center justify-center rounded-full border-2 border-white">
-              {pendingCount}
-            </span>
-          )}
-        </div>
+        {/* Notifications */}
+        <NotificationBell />
 
         {/* Admin Profile */}
         <div className="flex items-center gap-3 pl-4 border-l border-stone-200">
